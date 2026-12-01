@@ -55,12 +55,14 @@ const {
 		<BaseHead title={metaTitle} description={description} image={heroImage} />
 		<link
 			rel="stylesheet"
+			blocking="render"
 			href={markdownLight}
 			data-markdown-theme="light"
 			media="(prefers-color-scheme: light)"
 		/>
 		<link
 			rel="stylesheet"
+			blocking="render"
 			href={markdownDark}
 			data-markdown-theme="dark"
 			media="(prefers-color-scheme: dark)"
