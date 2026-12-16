@@ -59,4 +59,15 @@ const tags = defineCollection({
 	schema: tagSchema,
 });
 
-export const collections = { blogs, tags };
+const til = defineCollection({
+	loader: microCMSLoader('til'),
+	schema: z.object({
+		date: z.string(),
+		url: z.string(),
+		body: z.string(),
+		tags: z.array(tagSchema).optional().default([]),
+		...microCMSDateFields,
+	}),
+});
+
+export const collections = { blogs, tags, til };
