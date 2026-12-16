@@ -16,7 +16,12 @@ export default defineConfig({
 	integrations: [
 		mdx(),
 		sitemap({
-			filter: (url) => !new URL(url).pathname.startsWith('/til/more/'),
+			filter: (url) => {
+				const path = new URL(url).pathname;
+				if (path.startsWith('/til/more/')) return false;
+				if (path === '/preview' || path === '/preview/') return false;
+				return true;
+			},
 		}),
 		pagefind({
 			indexConfig: {
