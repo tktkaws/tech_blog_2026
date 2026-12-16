@@ -1,0 +1,41 @@
+---
+import LinkCard from './LinkCard.astro';
+import { fetchOpenGraph } from '../lib/ogp';
+import type { TilEntry } from '../lib/til';
+
+type Props = {
+	entries: TilEntry[];
+	eagerFirst?: boolean;
+};
+
+const { entries, eagerFirst = false } = Astro.props;
+const tokyoDate = new Intl.DateTimeFormat('en-CA', {
+	timeZone: 'Asia/Tokyo',
+	year: 'numeric',
+	month: '2-digit',
+	day: '2-digit',
+});
+
+const cards = await Promise.all(
+	entries.map(async ({ data }) => {
+		const graph = await fetchOpenGraph(data.url);
+		const datetime = tokyoDate.format(new Date(data.date));
+		return {
+			url: data.url,
+			title: graph?.title || data.url,
+			thumbnail: graph?.image ?? null,
+			learnedOn: { datetime, label: datetime.replaceAll('-', '.') },
+			body: data.body,
+			tags: data.tags,
+		};
+	}),
+);
+---
+
+{
+	cards.map((card, index) => (
+		<li class="border-b border-border-muted">
+			<LinkCard {...card} loading={eagerFirst && index === 0 ? 'eager' : 'lazy'} />
+		</li>
+	))
+}

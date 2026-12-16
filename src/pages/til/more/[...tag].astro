@@ -1,0 +1,28 @@
+---
+import TilCards from '../../../components/TilCards.astro';
+import {
+	filterTilByTag,
+	getSortedTilEntries,
+	getUsedTilTags,
+	TIL_INITIAL_LIMIT,
+	type TilEntry,
+} from '../../../lib/til';
+
+export const partial = true;
+
+export async function getStaticPaths() {
+	const entries = await getSortedTilEntries();
+	const slugs = getUsedTilTags(entries).map((tag) => tag.slug);
+
+	// /til/more/ は全体、/til/more/{slug}/ はタグで絞り込んだ一覧の続き。
+	return [undefined, ...slugs].flatMap((tag) => {
+		const list = tag === undefined ? entries : filterTilByTag(entries, tag);
+		const rest = list.slice(TIL_INITIAL_LIMIT);
+		return rest.length ? [{ params: { tag }, props: { entries: rest } }] : [];
+	});
+}
+
+type Props = { entries: TilEntry[] };
+---
+
+<TilCards entries={Astro.props.entries} />

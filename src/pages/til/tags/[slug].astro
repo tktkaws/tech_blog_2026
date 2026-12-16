@@ -1,0 +1,36 @@
+---
+import TilPage from '../../../layouts/TilPage.astro';
+import { filterTilByTag, getSortedTilEntries, getUsedTilTags, type TilEntry } from '../../../lib/til';
+
+export async function getStaticPaths() {
+	const entries = await getSortedTilEntries();
+	const tags = getUsedTilTags(entries);
+
+	return tags.map((tag) => ({
+		params: { slug: tag.slug },
+		props: {
+			tag,
+			tags,
+			entries: filterTilByTag(entries, tag.slug),
+		},
+	}));
+}
+
+type Props = {
+	tag: { title: string; slug: string };
+	tags: { title: string; slug: string }[];
+	entries: TilEntry[];
+};
+
+const { tag, tags, entries } = Astro.props;
+---
+
+<TilPage
+	title="Today I Learn"
+	headTitle={`${tag.title} | Today I Learn`}
+	description={`${tag.title} に関する記録`}
+	entries={entries}
+	tags={tags}
+	currentTagSlug={tag.slug}
+	emptyMessage="このタグの記録はまだありません。"
+/>

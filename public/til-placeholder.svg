@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <style>
+    line, rect { stroke: #b3b3b3; }
+    @media (prefers-color-scheme: dark) {
+      line, rect { stroke: #606060; }
+    }
+  </style>
+  <line x1="0" y1="360" x2="640" y2="0" vector-effect="non-scaling-stroke"/>
+  <rect width="640" height="360" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/>
+</svg>
