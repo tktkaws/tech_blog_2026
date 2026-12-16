@@ -1,0 +1,14 @@
+---
+import TilPage from '../../layouts/TilPage.astro';
+import { getSortedTilEntries, getUsedTilTags } from '../../lib/til';
+
+const entries = await getSortedTilEntries();
+const tags = getUsedTilTags(entries);
+---
+
+<TilPage
+	title="Today I Learn"
+	description="読んだ記事を、1日に1本残しています。"
+	entries={entries}
+	tags={tags}
+/>

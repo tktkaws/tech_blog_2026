@@ -7,9 +7,14 @@ type TagItem = {
 type Props = {
 	tags: TagItem[];
 	currentSlug?: string;
+	/** タグ詳細ページの URL の前半部分。末尾にスラッシュを付ける。 */
+	basePath?: string;
+	/** 先頭の「All」のリンク先。タグを絞り込んでいない一覧ページを指す。 */
+	allHref?: string;
 };
 
-const { tags, currentSlug } = Astro.props;
+const { tags, currentSlug, basePath = '/tags/', allHref = '/' } = Astro.props;
+const isAllCurrent = currentSlug === undefined;
 ---
 
 {
@@ -18,12 +23,21 @@ const { tags, currentSlug } = Astro.props;
 			<h2 class="pb-4 font-display text-2xl font-bold">Tags</h2>
 			<nav aria-label="Tags">
 				<ul class="m-0 flex list-none flex-row flex-wrap gap-2 p-0 text-sm">
+					<li>
+						<a
+							href={allHref}
+							class:list={['tag-link', { current: isAllCurrent }]}
+							aria-current={isAllCurrent ? 'page' : undefined}
+						>
+							All
+						</a>
+					</li>
 					{tags.map((tag) => {
 						const isCurrent = currentSlug === tag.slug;
 						return (
 							<li>
 								<a
-									href={`/tags/${tag.slug}/`}
+									href={`${basePath}${tag.slug}/`}
 									class:list={['tag-link', { current: isCurrent }]}
 									aria-current={isCurrent ? 'page' : undefined}
 								>

@@ -15,7 +15,9 @@ export default defineConfig({
 	},
 	integrations: [
 		mdx(),
-		sitemap(),
+		sitemap({
+			filter: (url) => !new URL(url).pathname.startsWith('/til/more/'),
+		}),
 		pagefind({
 			indexConfig: {
 				rootSelector: 'html[data-pagefind-index]',

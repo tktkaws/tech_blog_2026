@@ -1,0 +1,103 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import TagsList from '../components/TagsList.astro';
+import TilCards from '../components/TilCards.astro';
+import { SITE_TITLE } from '../consts';
+import { TIL_INITIAL_LIMIT, type TilEntry } from '../lib/til';
+
+type Props = {
+	title: string;
+	/** <title> に使う名前。省略時は title。 */
+	headTitle?: string;
+	description: string;
+	entries: TilEntry[];
+	tags: { title: string; slug: string }[];
+	currentTagSlug?: string;
+	emptyMessage?: string;
+};
+
+const {
+	title,
+	headTitle = title,
+	description,
+	entries,
+	tags,
+	currentTagSlug,
+	emptyMessage = 'まだ記録がありません。',
+} = Astro.props;
+
+const initialEntries = entries.slice(0, TIL_INITIAL_LIMIT);
+const moreUrl = currentTagSlug ? `/til/more/${currentTagSlug}/` : '/til/more/';
+---
+
+<!doctype html>
+<html lang="ja">
+	<head>
+		<BaseHead title={`${headTitle} | ${SITE_TITLE}`} description={description} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<header class="border-b border-border">
+				<h1 class="p-6 sm:p-10 lg:p-12 font-display text-3xl font-bold leading-tight text-ink md:text-4xl">
+					{title}
+				</h1>
+				<p class="px-6 sm:px-10 lg:px-12 pb-8 text-body">{description}</p>
+			</header>
+			<TagsList tags={tags} currentSlug={currentTagSlug} basePath="/til/tags/" allHref="/til/" />
+			{
+				initialEntries.length > 0 ? (
+					<ol id="til-list" class="pb-6 sm:pb-10 lg:pb-12" role="list">
+						<TilCards entries={initialEntries} eagerFirst />
+					</ol>
+				) : (
+					<p class="px-6 sm:px-10 lg:px-12 py-8">{emptyMessage}</p>
+				)
+			}
+			{
+				entries.length > TIL_INITIAL_LIMIT && (
+					<div class="pb-6 text-center sm:pb-10 lg:pb-12">
+						<button type="button" class="content-button" aria-controls="til-list" data-til-more={moreUrl}>
+							全ての記事を見る
+						</button>
+						<p role="status" class="text-sm"></p>
+					</div>
+				)
+			}
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<script>
+	const button = document.querySelector<HTMLButtonElement>('[data-til-more]');
+	const list = document.getElementById('til-list');
+	const loadStatus = button?.parentElement?.querySelector('[role="status"]');
+	const url = button?.dataset.tilMore;
+
+	if (button && list && loadStatus && url) {
+		button.addEventListener('click', async () => {
+			button.disabled = true;
+			loadStatus.textContent = '読み込み中…';
+			try {
+				const response = await fetch(url);
+				if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+				const template = document.createElement('template');
+				template.innerHTML = await response.text();
+				const first = template.content.firstElementChild;
+				if (!(first instanceof HTMLLIElement)) throw new Error('記事が見つかりません。');
+
+				list.append(template.content);
+				button.parentElement?.remove();
+				first.tabIndex = -1;
+				first.focus({ preventScroll: true });
+			} catch {
+				loadStatus.textContent = '読み込めませんでした。もう一度お試しください。';
+				button.disabled = false;
+			}
+		});
+	}
+</script>
