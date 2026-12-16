@@ -22,6 +22,40 @@ export function withOrderedListIds(html: string): string {
 	});
 }
 
+const referenceSkipTags = new Set(['a', 'code', 'pre', 'script', 'style', 'textarea']);
+
+/** Turn citation text such as `[1]` into a link to `id="ref-1"`. */
+export function withReferenceLinks(html: string): string {
+	const targets = new Set([...html.matchAll(/\bid=(["'])ref-(\d+)\1/gi)].map((match) => match[2]));
+	if (targets.size === 0 || !/\[\d+\]/.test(html)) return html;
+
+	let result = '';
+	let cursor = 0;
+	const skip = new Map<string, number>();
+	const pattern = /<!--[\s\S]*?-->|<\/?([a-zA-Z][\w:-]*)\b[^>]*>|\[(\d+)\]/g;
+
+	for (const match of html.matchAll(pattern)) {
+		const start = match.index ?? 0;
+		result += html.slice(cursor, start);
+		cursor = start + match[0].length;
+
+		const number = match[2];
+		if (number) {
+			const inSkipped = [...skip.values()].some((depth) => depth > 0);
+			result += !inSkipped && targets.has(number) ? `<a href="#ref-${number}">[${number}]</a>` : match[0];
+			continue;
+		}
+
+		result += match[0];
+		const name = match[1]?.toLowerCase();
+		if (!name || !referenceSkipTags.has(name)) continue;
+		if (match[0].startsWith('</')) skip.set(name, Math.max(0, (skip.get(name) ?? 0) - 1));
+		else if (!match[0].endsWith('/>')) skip.set(name, (skip.get(name) ?? 0) + 1);
+	}
+
+	return result + html.slice(cursor);
+}
+
 /** Extract h2/h3 headings and ensure each has an id for in-page links. */
 export function withHeadingIds(html: string): { html: string; headings: Heading[] } {
 	const headings: Heading[] = [];

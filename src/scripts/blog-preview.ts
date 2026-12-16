@@ -7,6 +7,7 @@ import {
 	withHeadingIds,
 	withMicrocmsGifStills,
 	withOrderedListIds,
+	withReferenceLinks,
 } from '../lib/article-html';
 import './image-lightbox';
 
@@ -350,7 +351,7 @@ function escapeCode(code: string): string {
 
 async function render(draft: Draft, isCurrent: () => boolean) {
 	const { html, headings } = withHeadingIds(draft.body);
-	const highlighted = withOrderedListIds(await highlightBody(html));
+	const highlighted = withReferenceLinks(withOrderedListIds(await highlightBody(html)));
 	if (!isCurrent()) return;
 	const body = document.querySelector('[data-preview-body]');
 	if (!(body instanceof HTMLElement)) return;

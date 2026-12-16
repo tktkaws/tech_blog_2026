@@ -1,7 +1,7 @@
 import { bundledLanguages, codeToHtml } from 'shiki';
 import { transformCodeBlocks } from './article-html';
 
-export { type Heading, withHeadingIds, withOrderedListIds } from './article-html';
+export { type Heading, withHeadingIds, withOrderedListIds, withReferenceLinks } from './article-html';
 
 // Same pair as astro.config.mjs markdown.shikiConfig.themes.
 // Kept here so article HTML can be highlighted without loading the Astro config.

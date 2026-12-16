@@ -8,6 +8,7 @@ import {
 	plainTextExcerpt,
 	withHeadingIds,
 	withOrderedListIds,
+	withReferenceLinks,
 } from '../../lib/microcms';
 
 export async function getStaticPaths() {
@@ -22,7 +23,10 @@ type Props = CollectionEntry<'blogs'>;
 
 const post = Astro.props;
 const { html: htmlWithIds, headings } = withHeadingIds(post.data.body);
-const html = await withGifPosters(withOrderedListIds(await highlightCodeBlocks(htmlWithIds)), Astro.url);
+const html = await withGifPosters(
+	withReferenceLinks(withOrderedListIds(await highlightCodeBlocks(htmlWithIds))),
+	Astro.url,
+);
 const description = plainTextExcerpt(post.data.body);
 const pubDate = new Date(post.data.publishedAt);
 
