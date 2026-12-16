@@ -355,20 +355,9 @@ const {
 		display: block;
 		margin-block: 1lh;
 	}
-	:global(.markdown-body ol) {
-		margin-top: 2em;
-	}
-	/* 目次と同じ "-" リスト */
-	:global(.markdown-body ul:not(.contains-task-list)) {
-		list-style: none;
-		padding-left: 0;
-	}
-	:global(.markdown-body ul:not(.contains-task-list) > li) {
-		padding-left: 1.25em;
-	}
-	:global(.markdown-body ul:not(.contains-task-list) > li::before) {
-		content: '- ';
-		margin-left: -1.25em;
+	/* Tailwind の preflight が消すマーカーを、ブラウザの初期値に戻す */
+	:global(.markdown-body :is(ul, ol)) {
+		list-style: revert;
 	}
 	:global(.markdown-body .code-block) {
 		position: relative;
