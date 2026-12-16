@@ -51,6 +51,12 @@ microCMSで記事を追加・更新・削除した後は、Cloudflare側で再�
 
 Cloudflareのビルドコマンドを `npm run build`、公開ディレクトリを `dist` とし、microCMS用の環境変数とnpm依存関係が利用できることを確認してください。`dist/pagefind/` もHTMLと一緒に配信します。公開後は検索データの取得と記事リンクを確認してください。Cloudflare管理画面の設定・Webhookの有無は、このリポジトリでは管理していません。
 
+### 画面プレビュー
+
+blogs API の画面プレビューに、開発中は `http://localhost:4321/preview?contentId={CONTENT_ID}&draftKey={DRAFT_KEY}` を登録します。公開サイトでは `https://thinking-in-the-grey.pages.dev/preview?contentId={CONTENT_ID}&draftKey={DRAFT_KEY}` です。独自ドメインで公開している場合はオリジンだけ替えます。
+
+プレビューページはブラウザから下書きを取得します。ビルド環境に `PUBLIC_MICROCMS_SERVICE_DOMAIN` と `PUBLIC_MICROCMS_API_KEY` を設定してください。この API キーは GET のみにし、書き込みできるキーは入れないでください。ビルド用の `MICROCMS_API_KEY` とは別にします。
+
 ## Astroのファイル構成
 
 ```text

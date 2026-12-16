@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import BlogPost from '../layouts/BlogPost.astro';
+import { SITE_TITLE } from '../consts';
+
+const posts = (await getCollection('blogs')).map((post) => ({
+	id: post.id,
+	title: post.data.title,
+	publishedAt: post.data.publishedAt,
+	tags: post.data.tags.map((tag) => ({ title: tag.title, slug: tag.slug })),
+}));
+---
+
+<BlogPost
+	preview
+	previewCatalog={JSON.stringify(posts).replaceAll('<', '\\u003c')}
+	title="下書きプレビュー"
+	metaTitle={`下書きプレビュー | ${SITE_TITLE}`}
+	description="microCMSの下書きプレビューです。"
+	pubDate={new Date()}
+/>

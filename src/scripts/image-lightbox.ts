@@ -56,8 +56,10 @@ function addGifControl(image: HTMLImageElement, group: HTMLElement, signal: Abor
 	};
 }
 
-class ImageLightbox extends HTMLElement {
-	private controller?: AbortController;
+export class ImageLightbox extends HTMLElement {
+	private dialogController?: AbortController;
+	private imageController?: AbortController;
+	private gifControls = new Map<HTMLImageElement, GifControl>();
 	private restoreScroll?: () => void;
 
 	connectedCallback() {
@@ -69,40 +71,12 @@ class ImageLightbox extends HTMLElement {
 		const gifToggle = this.querySelector<HTMLButtonElement>('.image-lightbox__gif-toggle');
 		if (!article || !dialog || !preview || !closeButton || !status || !gifToggle) return;
 
-		this.controller?.abort();
-		this.controller = new AbortController();
-		const { signal } = this.controller;
+		this.dialogController?.abort();
+		this.dialogController = new AbortController();
+		const { signal } = this.dialogController;
 		let opener: HTMLButtonElement | null = null;
 		let fallbackSource = '';
 		let activeGif: GifControl | undefined;
-		const gifControls = new Map<HTMLImageElement, GifControl>();
-
-		article.querySelectorAll<HTMLImageElement>('.markdown-body img').forEach((image) => {
-			// Keep links and existing interactive content working as authored.
-			const interactive = image.closest('a, button, [role="button"], [contenteditable]');
-			let target = interactive ?? image.closest('picture') ?? image;
-			if (!interactive) {
-				const button = document.createElement('button');
-				button.type = 'button';
-				button.className = 'image-lightbox-trigger';
-				button.setAttribute('aria-label', image.alt.trim() ? `画像を拡大: ${image.alt}` : '画像を拡大');
-				button.setAttribute('aria-haspopup', 'dialog');
-				button.setAttribute('aria-controls', dialog.id);
-				target.replaceWith(button);
-				button.append(target);
-				target = button;
-			}
-
-			let group = target.parentElement;
-			if (!group?.classList.contains('article-image')) {
-				group = document.createElement('span');
-				group.className = 'article-image';
-				target.replaceWith(group);
-				group.append(target);
-			}
-			const control = addGifControl(image, group, signal);
-			if (control) gifControls.set(image, control);
-		});
 
 		const setPreviewSource = (source: string) => {
 			fallbackSource = source;
@@ -121,7 +95,7 @@ class ImageLightbox extends HTMLElement {
 			const button = event.target.closest<HTMLButtonElement>('.image-lightbox-trigger');
 			const image = button?.querySelector('img');
 			if (!button || !image) return;
-			const control = gifControls.get(image);
+			const control = this.gifControls.get(image);
 			const source = control?.source ?? (image.currentSrc || image.src);
 			if (!source && !control) return;
 
@@ -197,13 +171,62 @@ class ImageLightbox extends HTMLElement {
 			if (opener?.isConnected) opener.focus({ preventScroll: true });
 			opener = null;
 		}, { signal });
+
+		this.bindImages();
+	}
+
+	/** Wrap images inserted after the first render. Replacing the article HTML first avoids a second wrap. */
+	bindImages() {
+		const article = this.closest('article');
+		const dialog = this.querySelector('dialog');
+		if (!article || !dialog) return;
+
+		this.imageController?.abort();
+		this.imageController = new AbortController();
+		const { signal } = this.imageController;
+		this.gifControls.clear();
+
+		article.querySelectorAll<HTMLImageElement>('.markdown-body img').forEach((image) => {
+			if (image.closest('.image-lightbox-trigger')) return;
+			// Keep links and existing interactive content working as authored.
+			const interactive = image.closest('a, button, [role="button"], [contenteditable]');
+			let target = interactive ?? image.closest('picture') ?? image;
+			if (!interactive) {
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.className = 'image-lightbox-trigger';
+				button.setAttribute('aria-label', image.alt.trim() ? `画像を拡大: ${image.alt}` : '画像を拡大');
+				button.setAttribute('aria-haspopup', 'dialog');
+				button.setAttribute('aria-controls', dialog.id);
+				target.replaceWith(button);
+				button.append(target);
+				target = button;
+			}
+
+			let group = target.parentElement;
+			if (!group?.classList.contains('article-image')) {
+				group = document.createElement('span');
+				group.className = 'article-image';
+				target.replaceWith(group);
+				group.append(target);
+			}
+			const control = addGifControl(image, group, signal);
+			if (control) this.gifControls.set(image, control);
+		});
 	}
 
 	disconnectedCallback() {
-		this.controller?.abort();
+		this.dialogController?.abort();
+		this.imageController?.abort();
 		this.querySelector('dialog')?.close();
 		this.restoreScroll?.();
 		this.restoreScroll = undefined;
+	}
+}
+
+declare global {
+	interface HTMLElementTagNameMap {
+		'image-lightbox': ImageLightbox;
 	}
 }
 
