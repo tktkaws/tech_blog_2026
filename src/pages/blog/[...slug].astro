@@ -2,14 +2,8 @@
 import { type CollectionEntry, getCollection } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
 import { SITE_TITLE } from '../../consts';
-import { withGifPosters } from '../../lib/article-gifs';
-import {
-	highlightCodeBlocks,
-	plainTextExcerpt,
-	withHeadingIds,
-	withOrderedListIds,
-	withReferenceLinks,
-} from '../../lib/microcms';
+import { renderArticleBody } from '../../lib/article-body';
+import { plainTextExcerpt } from '../../lib/microcms';
 
 export async function getStaticPaths() {
 	const posts = await getCollection('blogs');
@@ -22,11 +16,7 @@ export async function getStaticPaths() {
 type Props = CollectionEntry<'blogs'>;
 
 const post = Astro.props;
-const { html: htmlWithIds, headings } = withHeadingIds(post.data.body);
-const html = await withGifPosters(
-	withReferenceLinks(withOrderedListIds(await highlightCodeBlocks(htmlWithIds))),
-	Astro.url,
-);
+const { html, headings } = await renderArticleBody(post.data.body, Astro.url);
 const description = plainTextExcerpt(post.data.body);
 const pubDate = new Date(post.data.publishedAt);
 
@@ -68,13 +58,4 @@ const relatedHeading = isRelatedByTags ? 'Related Articles' : 'Latest Articles';
 	<div set:html={html} />
 </BlogPost>
 
-<script>
-	for (const link of document.querySelectorAll('.markdown-body a[href]')) {
-		if (!(link instanceof HTMLAnchorElement)) continue;
-		if (link.protocol !== 'https:' && link.protocol !== 'http:') continue;
-		if (link.hostname === window.location.hostname) continue;
-
-		link.target = '_blank';
-		link.relList.add('noopener', 'noreferrer');
-	}
-</script>
+<script src="../../scripts/external-links.ts"></script>

@@ -44,6 +44,20 @@ const microCMSLoader = (endpoint: string) => {
 	};
 };
 
+/** Load a microCMS object-type API as a single entry whose id is the endpoint name. */
+const microCMSObjectLoader = (endpoint: string) => {
+	return async () => {
+		try {
+			console.log(`Fetching ${endpoint} from microCMS...`);
+			const content = await client.getObject({ endpoint });
+			return [{ ...content, id: endpoint }];
+		} catch (error) {
+			const message = error instanceof Error ? error.message : String(error);
+			throw new Error(`Failed to fetch ${endpoint} from microCMS: ${message}`);
+		}
+	};
+};
+
 const blogs = defineCollection({
 	loader: microCMSLoader('blogs'),
 	schema: z.object({
@@ -70,4 +84,12 @@ const til = defineCollection({
 	}),
 });
 
-export const collections = { blogs, tags, til };
+const about = defineCollection({
+	loader: microCMSObjectLoader('about'),
+	schema: z.object({
+		body: z.string(),
+		...microCMSDateFields,
+	}),
+});
+
+export const collections = { blogs, tags, til, about };
